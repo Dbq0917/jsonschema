@@ -276,6 +276,19 @@ function importNextSchema(){
 }
 importNextSchema();
 ```
+
+### Unresolvable references
+
+When a `$ref` cannot be resolved against any registered schema, validation does not throw.
+Instead the instance is reported as invalid, with an error like
+`instance no such schema </missing.json>` (error name `$ref`). This way a single broken
+reference never interrupts a batch of validations, and it never passes silently either.
+
+References are resolved with document scope: when validation crosses into a schema
+document (one registered with `addSchema`, or the schema passed to `validate`), the ids
+defined inside that document shadow colliding ids from other documents. Two documents
+may therefore use the same `id`/`$id` for internal definitions without interfering with
+each other.
 ### Disallowing unknown attributes
 
 Sometimes you may want to disallow unknown attributes passed in the body of the request, in order to disallow those unknown attributes before the validation of the body, you need to set additionalProperties to false.
